@@ -23,6 +23,7 @@
 const fs = require("fs");
 const net = require("net");
 
+import { linuxLaunchArgs, linuxLaunchRequest } from "./linux-launch.mjs";
 import { Platform, PlatformEnum } from "@/platform/platform";
 import { API_SUCCESS } from "@/api/statuscode";
 import { IsNewVersion } from "@/app-updater/helper";
@@ -1580,10 +1581,13 @@ async function SplitTunnelSetConfig(
 }
 
 async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
+  const args = Platform() === PlatformEnum.Linux
+    ? linuxLaunchArgs(execCmd, fs.existsSync)
+    : null;
   let ret = await sendRecv(
     {
       Command: daemonRequests.SplitTunnelAddApp,
-      Exec: execCmd,
+      Exec: args ? linuxLaunchRequest(args) : execCmd,
     }
   );
 
@@ -1598,7 +1602,7 @@ async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
   //							            <-	windows:	types.EmptyResp (success)
   //							            <-	linux:		types.SplitTunnelAddAppCmdResp (some operations required on client side)
   //	<windows: done>
-  // 	<execute shell command: types.SplitTunnelAddAppCmdResp.CmdToExecute and get PID>
+  // Run the CLI with the selected executable and its arguments.
   //  SplitTunnelAddedPidInfo	->
   // 							            <-	types.EmptyResp (success)
 
@@ -1637,62 +1641,32 @@ async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
       }
     }
 
-    try {
-      let XDG_CURRENT_DESKTOP = process.env["ORIGINAL_XDG_CURRENT_DESKTOP"];
-      if (!XDG_CURRENT_DESKTOP)
-        XDG_CURRENT_DESKTOP = process.env["XDG_CURRENT_DESKTOP"];
-
-      //-------------------
-      // For a security reasons, we are not using SplitTunnelAddAppCmdResp.CmdToExecute command
-      // Instead, use hardcoded binary path to execute '/usr/bin/ovpnplus'
-      let eaaArgs = "";
-      if (ParanoidModeSecret) {
-        eaaArgs = `-eaa_hash '${ParanoidModeSecret}' `;
-      }
-      let shellCommandToRun = `/usr/bin/ovpnplus exclude  ${eaaArgs}${execCmd}`;
-
-      var exec = require("child_process").exec;
-      let child = exec(shellCommandToRun, {
+    const { spawn } = require("child_process");
+    const secret = ParanoidModeSecret;
+    const child = spawn(
+      "/usr/bin/ovpnplus",
+      ["exclude", ...(secret ? ["-eaa-stdin"] : []), ...args],
+      {
+        detached: true,
+        stdio: [secret ? "pipe" : "ignore", "ignore", "ignore"],
         env: {
           ...process.env,
-          XDG_CURRENT_DESKTOP: XDG_CURRENT_DESKTOP,
-          // Inform CLI that it started by the UI
-          // The CLI will skip sending 'SplitTunnelAddApp' in this case
+          XDG_CURRENT_DESKTOP:
+            process.env.ORIGINAL_XDG_CURRENT_DESKTOP || process.env.XDG_CURRENT_DESKTOP,
+          // The UI has already submitted SplitTunnelAddApp to the daemon.
           IVPN_STARTED_BY_PARENT: "IVPN_UI",
         },
+      }
+    );
+    await new Promise((resolve, reject) => {
+      child.once("error", reject);
+      if (secret) child.stdin.once("error", reject);
+      child.once("spawn", () => {
+        if (secret) child.stdin.end(secret, resolve);
+        else resolve();
       });
-      //-------------------
-      //var spawn = require("child_process").spawn;
-      //let child = spawn("/usr/bin/ovpnplus", ["exclude", execCmd], {
-      //  detached: true,
-      //  env: {
-      //    ...process.env,
-      //    XDG_CURRENT_DESKTOP: XDG_CURRENT_DESKTOP,
-      //    // Inform CLI that it started by the UI
-      //    // The CLI will skip sending 'SplitTunnelAddApp' in this case
-      //    IVPN_STARTED_BY_PARENT: "IVPN_UI",
-      //  },
-      //});
-      //// do not exit child process when parent application stops
-      //child.unref();
-      //-------------------
-
-      console.log(
-        "Started command in Split Tunnel environment: PID=",
-        child.pid
-      );
-
-      // No necessary to send 'SplitTunnelAddedPidInfo'
-      // It will ne sent by '/usr/bin/ovpnplus'
-      //    await sendRecv({
-      //      Command: daemonRequests.SplitTunnelAddedPidInfo,
-      //      Pid: child.pid,
-      //      Exec: execCmd,
-      //      CmdToExecute: shellCommandToRun,
-      //});
-    } catch (e) {
-      console.error(e);
-    }
+    });
+    child.unref();
   }
 }
 

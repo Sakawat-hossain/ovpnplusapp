@@ -23,7 +23,9 @@
 package commands
 
 import (
+	"encoding/base64"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -51,7 +53,7 @@ func (c *Exclude) Init() {
 
 	c.Initialize("exclude", "Run command in Split Tunnel environment\n(exclude it's traffic from the VPN tunnel)\nIt is short version of 'ovpnplus splittun -appadd <command>'\nExamples:\n    ovpnplus exclude firefox\n    ovpnplus exclude ping 1.1.1.1\n    ovpnplus exclude /usr/bin/google-chrome")
 	c.DefaultStringVar(&c.execute, "COMMAND")
-	c.StringVar(&c.eaaPassword, "eaa", "", "PASSWORD", "(optional) Enhanced App Authentication password\nPlease, refer to 'eaa' command for details ('ivpn eaa -h')\nExample:\n    ovpnplus exclude -eaa 'my_password' firefox")
+	c.StringVar(&c.eaaPassword, "eaa", "", "PASSWORD", "(optional) Enhanced App Authentication password\nPlease, refer to 'eaa' command for details ('ovpnplus eaa -h')\nExample:\n    ovpnplus exclude -eaa 'my_password' firefox")
 
 }
 func (c *Exclude) Run() error {
@@ -65,6 +67,20 @@ func (c *Exclude) Run() error {
 	}
 	return doAddApp(c.executeSpecParseArgs, c.eaaPassword, false)
 }
+func readLaunchHash(r io.Reader) (string, error) {
+	const size = 64 // PBKDF2 output of the desktop UI
+	encodedSize := base64.StdEncoding.EncodedLen(size)
+	raw, err := io.ReadAll(io.LimitReader(r, int64(encodedSize+1)))
+	if err != nil || len(raw) != encodedSize {
+		return "", fmt.Errorf("invalid app authentication data")
+	}
+	data, err := base64.StdEncoding.Strict().DecodeString(string(raw))
+	if err != nil || len(data) != size {
+		return "", fmt.Errorf("invalid app authentication data")
+	}
+	return string(raw), nil
+}
+
 func (c *Exclude) specialParse(arguments []string) bool {
 	if len(arguments) <= 0 {
 		return false
@@ -74,7 +90,21 @@ func (c *Exclude) specialParse(arguments []string) bool {
 		return false
 	}
 
-	if strings.ToLower(arguments[0]) == "-eaa_hash" {
+	if arguments[0] == "-eaa-stdin" {
+		// The Linux UI pipes its hash so it never appears in the process list.
+		if len(arguments) < 2 {
+			return false
+		}
+		hash, err := readLaunchHash(os.Stdin)
+		if err != nil {
+			return false
+		}
+		c.eaaPasswordHash = hash
+		arguments = arguments[1:]
+	} else if strings.ToLower(arguments[0]) == "-eaa_hash" {
+		if len(arguments) < 3 {
+			return false
+		}
 		c.eaaPasswordHash = arguments[1] // base64 hash of EAA password
 		arguments = arguments[2:]
 	} else if strings.ToLower(arguments[0]) == "-eaa" {

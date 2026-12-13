@@ -89,7 +89,7 @@ func GetAppsList(evXDG_DATA_DIRS string, evXDG_CURRENT_DESKTOP string, evHOME st
 	}
 
 	// process each app entry
-	regexpBinaryArgs := regexp.MustCompile("(\".*\"|\\S*)(.*)")
+	regexpBinaryArgs := regexp.MustCompile(`^("[^"]+"|\S+)(.*)$`)
 	regexpExecSpecialArgs := regexp.MustCompile("([^%])(%[fFuUdDnNickvm])")
 
 	var retValues []DesktopEntry

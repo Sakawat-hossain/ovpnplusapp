@@ -162,7 +162,7 @@ func isAbleToAddAppToConfig(cmd string) (isAlreadyRunning bool, notAbleToRunErro
 	binPathsToCheck := make([]string, 0, 2)
 
 	// get app absolute path and arguments
-	binaryArgsRegexp := regexp.MustCompile("(\".*\"|\\S*)(.*)")
+	binaryArgsRegexp := regexp.MustCompile(`^("[^"]+"|\S+)(.*)$`)
 	cols := binaryArgsRegexp.FindStringSubmatch(cmd)
 	if len(cols) != 3 {
 		return false, fmt.Errorf("failed to parse command")

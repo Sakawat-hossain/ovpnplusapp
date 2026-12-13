@@ -118,8 +118,9 @@ vercomp () {
 
 function test()
 {
-    if [ -f /sys/fs/cgroup/cgroup.controllers ]; then
-        echo "Warning: CGROUP v2 detected!"
+    if [ ! -e /sys/fs/cgroup/net_cls/net_cls.classid ] && ! grep -Eq '^net_cls[[:space:]].*[[:space:]]1$' /proc/cgroups; then
+        echo "Split Tunnel requires the net_cls controller." >&2
+        return 1
     fi
 
     if ! command -v ${_bin_iptables} &>/dev/null ;   then echo "ERROR: Binary Not Found (${_bin_iptables})" 1>&2; return 1; fi

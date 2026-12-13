@@ -39,6 +39,12 @@ dbus-run-session -- bash linux/window-test.sh
 sudo systemctl restart ovpnplus-service
 sleep 5
 systemctl is-active ovpnplus-service
+sudo install -m600 /dev/null /etc/opt/ovpnplus/mutable/reinstall-check
+sudo dpkg -i ./linux/work/smoke.deb
+sudo test -f /etc/opt/ovpnplus/mutable/reinstall-check
+systemctl is-active ovpnplus-service
+test -z "$(sudo dpkg --verify ovpnplus)"
+echo "Verified package reinstall and retained settings directory"
 sudo apt-get purge -y ovpnplus
 test ! -e /opt/ovpnplus/ovpnplus-service
 test ! -e /etc/opt/ovpnplus/mutable

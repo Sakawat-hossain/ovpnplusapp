@@ -19,7 +19,7 @@ flags="-s -w -X $mod/version._version=$version -X $mod/version._commit=$commit -
   cd daemon
   CGO_ENABLED=0 go build -trimpath -buildmode=pie -ldflags "$flags -X $mod/api.PanelHost=app.ovpnplus.com -X $mod/api.PanelScheme=https" -o "$app/ovpnplus-service" .
 )
-(cd cli && CGO_ENABLED=0 go build -trimpath -buildmode=pie -ldflags "$flags" -o "$root/usr/bin/ovpnplus" .)
+(cd cli && CGO_ENABLED=0 go test ./commands -run "^TestLaunchHash$" && CGO_ENABLED=0 go build -trimpath -buildmode=pie -ldflags "$flags" -o "$root/usr/bin/ovpnplus" .)
 (
   cd ui
   npm ci --no-audit --no-fund
