@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+[ "$3" = / ] || { echo "Install on the current system volume."; exit 1; }
+if grep -q '^OVPNPLUS_UNCONFIGURED_' "$(dirname "$0")/directory.key"; then
+  echo "Install a configured OVPNPlus package."
+  exit 1
+fi
+if pgrep -x OVPNPlus >/dev/null; then
+  echo "Quit OVPNPlus before installing the update."
+  exit 1
+fi
+for folder in "/Library/Application Support/OVPNPlus" /Library/PrivilegedHelperTools/com.ovpnplus.agent; do
+  [ ! -L "$folder" ] || exit 1
+  if [ -e "$folder" ]; then
+    [ -d "$folder" ] && [ "$(stat -f %u "$folder")" = 0 ] || exit 1
+    chmod 755 "$folder"
+  fi
+done
+if launchctl print system/com.ovpnplus.agent >/dev/null 2>&1; then
+  launchctl bootout system/com.ovpnplus.agent
+fi

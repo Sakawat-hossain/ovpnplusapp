@@ -4,7 +4,7 @@ on:
     inputs:
       package:
         type: boolean
-        description: Create private panel-connected installers
+        description: Create encrypted test installers for local configuration
         default: false
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
             arch: x86_64
     runs-on: ${{ matrix.os }}
     name: macOS ${{ matrix.arch }}
-    timeout-minutes: 45
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
@@ -58,32 +58,30 @@ jobs:
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: desktop/mac/runtime
-          key: mac-15-tools-v1-${{ matrix.arch }}-${{ hashFiles('desktop/mac/tools.sh', 'desktop/mac/relocate.py', 'desktop/daemon/References/macOS/scripts/*.sh', 'desktop/daemon/References/common/kem-helper/*') }}
+          key: mac-15-tools-v1-${{ matrix.arch }}-${{ matrix.arch == 'x86_64' && hashFiles('desktop/mac/intel.sh') || '' }}${{ hashFiles('desktop/mac/tools.sh', 'desktop/mac/relocate.py', 'desktop/daemon/References/macOS/scripts/*.sh', 'desktop/daemon/References/common/kem-helper/*') }}
       - name: Prepare VPN tools
         if: steps.tools.outputs.cache-hit != 'true'
-        run: bash mac/tools.sh
+        run: |
+          if [ "$ARCH_TARGET" = x86_64 ]; then
+            bash mac/intel.sh
+            bash mac/tools.sh --helpers
+          else
+            bash mac/tools.sh
+          fi
       - name: Cache VPN tools
         if: steps.tools.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: desktop/mac/runtime
           key: ${{ steps.tools.outputs.cache-primary-key }}
-      - name: Configure panel access
-        if: inputs.package
-        env:
-          PANEL_APP_KEY: ${{ secrets.PANEL_APP_KEY }}
-        run: |
-          test -n "$PANEL_APP_KEY" || { echo "Directory configuration missing"; exit 1; }
-          bash daemon/References/macOS/scripts/build-all.sh -v "$VERSION" -wifi
       - name: Assemble and verify installer
-        if: inputs.package
         run: bash mac/package.sh
       - name: Encrypt test installer
         if: inputs.package
         env:
           RECIPIENT: ${{ vars.OVPNPLUS_BUILD_RECIPIENT }}
         run: bash mac/encrypt.sh
-      - name: Upload encrypted disk image
+      - name: Upload encrypted installer
         if: inputs.package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

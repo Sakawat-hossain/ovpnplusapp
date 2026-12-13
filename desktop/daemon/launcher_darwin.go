@@ -25,10 +25,35 @@
 
 package main
 
-import "os"
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/ivpn/desktop-app/daemon/api"
+	"github.com/ivpn/desktop-app/daemon/service/platform/filerights"
+)
 
 // The macOS package installs the CLI and service.
-func doPrepareToRun() error { return nil }
+func doPrepareToRun() error {
+	if api.PanelAppKey != "" || api.PanelHost == "panel.example.com" {
+		return nil
+	}
+	const config = "/Library/Application Support/OVPNPlus/directory.key"
+	if err := filerights.CheckFileAccessRightsStaticConfig(config); err != nil {
+		return fmt.Errorf("check panel configuration: %w", err)
+	}
+	value, err := os.ReadFile(config)
+	if err != nil {
+		return err
+	}
+	key := strings.TrimSpace(string(value))
+	if len(key) < 12 || len(key) > 256 || strings.ContainsAny(key, "\r\n") || strings.HasPrefix(key, "OVPNPLUS_UNCONFIGURED_") {
+		return fmt.Errorf("invalid panel configuration, install the configured OVPNPlus package")
+	}
+	api.PanelAppKey = key
+	return nil
+}
 
 // inform OS-specific implementation about listener port
 func doStartedOnPort(openedPort int, secret uint64) {

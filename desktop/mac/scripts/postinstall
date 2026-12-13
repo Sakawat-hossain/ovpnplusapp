@@ -1,0 +1,29 @@
+#!/bin/bash
+set -eu
+state="/Library/Application Support/OVPNPlus"
+config="$(dirname "$0")/directory.key"
+if [ ! -s "$config" ] || grep -q '^OVPNPLUS_UNCONFIGURED_' "$config"; then
+  echo "This package has no panel configuration."
+  exit 1
+fi
+agent=/Library/PrivilegedHelperTools/com.ovpnplus.agent
+plist=/Library/LaunchDaemons/com.ovpnplus.agent.plist
+/usr/bin/install -d -o root -g wheel -m 755 "$state"
+if [ -L "$state/directory.key" ]; then exit 1; fi
+/usr/bin/install -o root -g wheel -m 400 "$config" "$state/directory.key"
+chown root:wheel "$plist"
+chmod 644 "$plist"
+chmod 755 "$agent"
+chmod 700 "$agent/etc/dns.sh" "$agent/etc/firewall.sh"
+chmod 400 "$agent/etc/dnscrypt-proxy-template.toml"
+rm -f "$state/port.txt"
+launchctl enable system/com.ovpnplus.agent
+launchctl bootstrap system "$plist"
+for attempt in {1..30}; do
+  if [ -s "$state/port.txt" ] && launchctl print system/com.ovpnplus.agent >/dev/null; then
+    exit 0
+  fi
+  sleep 1
+done
+echo "OVPNPlus Agent failed to start. Check /Library/Logs/OVPNPlus Agent.log."
+exit 1

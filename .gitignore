@@ -23,4 +23,6 @@ artifacts/
 desktop/mac/runtime/
 desktop/mac/stage/
 desktop/mac/disk/
+desktop/mac/openvpn-src/
+**/__pycache__/
 *.iconset/
