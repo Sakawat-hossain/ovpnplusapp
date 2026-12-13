@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.ovpnplus.LaunchAgent</string>
+
+	<key>MachServices</key>
+    <dict>
+        <key>com.ovpnplus.LaunchAgent</key>
+        <true/>
+    </dict>
+
+	<key>BundleProgram</key>
+  	<string>Contents/MacOS/com.ovpnplus.LaunchAgent</string>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.ovpnplus.desktop</string>
+	</array>
+</dict>
+</plist>

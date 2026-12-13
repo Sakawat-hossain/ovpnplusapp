@@ -1,0 +1,1 @@
+{"wireguard": [], "openvpn": [], "config": {"antitracker": {"default": {"ip": ""}, "hardcore": {"ip": ""}}, "antitracker_plus": {"DnsServers": []}, "api": {"ips": [], "ipv6s": []}, "ports": {"openvpn": [{"type": "UDP", "port": 1194}], "wireguard": [], "obfs3": {"port": 0}, "obfs4": {"port": 0}, "test": [], "v2ray": {}}, "openvpn": {"ca": "", "tls_auth": ""}}}

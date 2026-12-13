@@ -1,0 +1,43 @@
+/* Keep wheel, touchpad and keyboard scrolling. The server list owns its indicator. */
+@media (forced-colors: none) {
+  :root, * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
+
+/* Only the edge hiding additional content should fade. With no overflow the
+   scroll timeline is inactive and both insets resolve to zero. */
+@property --ovpn-top-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ovpn-bottom-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes ovpn-edge-fade {
+  0% { --ovpn-top-fade: 0px; --ovpn-bottom-fade: 21px; }
+  5%, 95% { --ovpn-top-fade: 21px; --ovpn-bottom-fade: 21px; }
+  100% { --ovpn-top-fade: 21px; --ovpn-bottom-fade: 0px; }
+}
+@media (forced-colors: none) {
+  @supports (animation-timeline: scroll(self block)) {
+    .scrollEdges {
+      animation: ovpn-edge-fade linear both;
+      animation-timeline: scroll(self block);
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--ovpn-top-fade),
+        #000 calc(100% - var(--ovpn-bottom-fade)), transparent);
+      scroll-padding-block: 24px;
+    }
+  }
+}
+
+html.arabic :is(label, button, summary, p, h1, h2, h3, .settingsTitle, .statusTitle, .statusLine, .settingsBoldFont, .settingsGrayDescriptionFont, .sectionTitle) {
+  unicode-bidi: plaintext;
+  letter-spacing: normal;
+}
+html.arabic :is(p, h1, h2, h3, .settingsTitle, .settingsBoldFont, .settingsGrayDescriptionFont) {
+  direction: rtl;
+  text-align: start;
+}
