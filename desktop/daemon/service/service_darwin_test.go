@@ -34,7 +34,7 @@ func TestIsMacOwnAppBundlePath(t *testing.T) {
 		expected bool
 	}{
 		{"/Applications/OVPNPlus.app", true},
-		{"/Applications/OVPNPlus.app/Contents/MacOS/IVPN Agent", true},
+		{"/Applications/OVPNPlus.app/Contents/MacOS/OVPNPlus", true},
 		{"/Applications/OVPNPlus.app.bak", false},
 		{"/Applications/OVPNPlus.appendix.app", false},
 		{"/Applications/Firefox.app", false},

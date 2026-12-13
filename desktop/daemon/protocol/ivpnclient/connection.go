@@ -51,7 +51,7 @@ func (c *Connection) Connect(port uint, connectTimeout time.Duration) (err error
 		}
 		c._conn, err = dialer.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 		if err != nil {
-			return fmt.Errorf("failed to connect to IVPN daemon (does IVPN daemon/service running?): %w", err)
+			return fmt.Errorf("failed to connect to OVPNPlus daemon (is OVPNPlus Agent running?): %w", err)
 		}
 		return nil
 	}()

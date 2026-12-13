@@ -133,7 +133,7 @@ func Launch() {
 	}
 
 	defer func() {
-		log.Info("IVPN daemon stopped.")
+		log.Info("OVPNPlus daemon stopped.")
 		// OS-specific service finalizer
 		doStopped()
 	}()
@@ -147,7 +147,7 @@ func Launch() {
 	// Get timezone info
 	tzName, tzOffsetSec := time.Now().Zone()
 	// Log startup info
-	log.Info(fmt.Sprintf("Starting IVPN daemon [%s,%s] [timezone: %s %d (%dh)] [system uptime: %s] [pid: %d; ppid: %d; arch: %dbit]",
+	log.Info(fmt.Sprintf("Starting OVPNPlus daemon [%s,%s] [timezone: %s %d (%dh)] [system uptime: %s] [pid: %d; ppid: %d; arch: %dbit]",
 		runtime.GOOS, runtime.GOARCH,
 		tzName, tzOffsetSec, tzOffsetSec/(60*60),
 		systemUptime.Truncate(time.Second),

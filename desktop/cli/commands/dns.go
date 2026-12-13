@@ -115,9 +115,9 @@ func (c *CmdDns) Init() {
 	// "force_use_resolvconf" is applicable only for linux AND only if both types of DNS management can be applied
 	if runtime.GOOS == "linux" {
 		c.StringVarEx(&c.linuxManagementStyle, ArgName_Management, "", "METHOD",
-			fmt.Sprintf(`By default IVPN manages DNS resolvers using the 'systemd-resolved' daemon 
+			fmt.Sprintf(`By default OVPNPlus manages DNS resolvers using the 'systemd-resolved' daemon
 		which is the correct method for systems based on Systemd. 
-		This option enables you to override this behavior and allow the IVPN app 
+		This option enables you to override this behavior and allow the OVPNPlus app
 		to directly modify the '/etc/resolv.conf' file. 		
 		Note: This option is not applicable if there is only one DNS management method supported by the system.
 		Possible values: %s (default); %s
@@ -156,7 +156,7 @@ func (c *CmdDns) Run() error {
 		isForceResolvconf := val == LinuxDnsMgmt_Resolvconf
 		if uPrefs.Linux.IsDnsMgmtOldStyle != isForceResolvconf {
 			if isForceResolvconf {
-				fmt.Print("Applying configuration: force the IVPN app to directly modify the '/etc/resolv.conf' file (when VPN connected)...\n\n")
+				fmt.Print("Applying configuration: force the OVPNPlus app to directly modify the '/etc/resolv.conf' file (when VPN connected)...\n\n")
 			} else {
 				fmt.Print("Applying configuration: use default DNS configuration management style (when VPN connected)...\n\n")
 			}

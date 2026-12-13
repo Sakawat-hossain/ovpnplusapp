@@ -53,6 +53,49 @@ jobs:
           echo "VERSION=$(node -p "require('./ui/package.json').version")" >> "$GITHUB_ENV"
       - name: Compile desktop client, VPN service and CLI
         run: bash mac/compile.sh
+      - name: Test shared UI and macOS bundle handling
+        run: |
+          (cd ui && node --test tests/*.test.cjs)
+          (cd daemon && go test -vet=off ./service -run 'Test(MacAppBundlePath|IsMacOwnAppBundlePath)
+        id: tools
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: desktop/mac/runtime
+          key: mac-15-tools-v1-${{ matrix.arch }}-${{ matrix.arch == 'x86_64' && hashFiles('desktop/mac/intel.sh') || '' }}${{ hashFiles('desktop/mac/tools.sh', 'desktop/mac/relocate.py', 'desktop/daemon/References/macOS/scripts/*.sh', 'desktop/daemon/References/common/kem-helper/*') }}
+      - name: Prepare VPN tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          if [ "$ARCH_TARGET" = x86_64 ]; then
+            bash mac/intel.sh
+            bash mac/tools.sh --helpers
+          else
+            bash mac/tools.sh
+          fi
+      - name: Cache VPN tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: desktop/mac/runtime
+          key: ${{ steps.tools.outputs.cache-primary-key }}
+      - name: Assemble and verify installer
+        run: bash mac/package.sh
+      - name: Verify installed service and application on a disposable Mac
+        run: bash mac/smoke.sh
+      - name: Encrypt test installer
+        if: inputs.package
+        env:
+          RECIPIENT: ${{ vars.OVPNPLUS_BUILD_RECIPIENT }}
+        run: bash mac/encrypt.sh
+      - name: Upload encrypted installer
+        if: inputs.package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OVPNPlus-macOS-${{ matrix.arch }}
+          path: artifacts/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+ -count=1)
       - name: Restore VPN tools
         id: tools
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -76,6 +119,8 @@ jobs:
           key: ${{ steps.tools.outputs.cache-primary-key }}
       - name: Assemble and verify installer
         run: bash mac/package.sh
+      - name: Verify installed service and application on a disposable Mac
+        run: bash mac/smoke.sh
       - name: Encrypt test installer
         if: inputs.package
         env:

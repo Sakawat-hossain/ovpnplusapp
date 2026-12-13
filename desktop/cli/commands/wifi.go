@@ -93,8 +93,8 @@ func (c *CmdWiFi) Init() {
 					* trusted_disconnect_vpn    - Disconnect from VPN
 					* trusted_disable_firewall  - Disable firewall
 		Example: 
-					ivpn wifi -set_trusted_action untrusted_connect_vpn:off
-					ivpn wifi -set_trusted_action untrusted_enable_firewall:on`)
+					ovpnplus wifi -set_trusted_action untrusted_connect_vpn:off
+					ovpnplus wifi -set_trusted_action untrusted_enable_firewall:on`)
 	c.StringVar(&c.set_trusted_network, "set_trusted_network", "", "CONFIG",
 		`Set trust status for WiFi network
 			CONFIG parameter format: '<NETWORK_NAME>':<VALUE> 
@@ -102,10 +102,10 @@ func (c *CmdWiFi) Init() {
 				VALUE: [none/trusted/untrusted]
 					(Set the value to "none" to remove the network from the list)
 			Example:
-					ivpn wifi -set_trusted_network work:untrusted
-					ivpn wifi -set_trusted_network 'my home network':trusted
+					ovpnplus wifi -set_trusted_network work:untrusted
+					ovpnplus wifi -set_trusted_network 'my home network':trusted
 					Define current WiFi network as 'untrusted':
-						ivpn wifi -set_trusted_network untrusted`)
+						ovpnplus wifi -set_trusted_network untrusted`)
 
 	c.BoolVar(&c.reset_settings, "reset_settings", false, "Reset WiFi settings to defaults")
 }
@@ -337,7 +337,7 @@ func (c *CmdWiFi) printStatus(w *tabwriter.Writer) *tabwriter.Writer {
 
 	canApplyInBackgroundWarning := ""
 	if !wifiSettings.CanApplyInBackground {
-		canApplyInBackgroundWarning = " (only while the IVPN UI application is running)"
+		canApplyInBackgroundWarning = " (only while the OVPNPlus UI application is running)"
 	}
 
 	if isInsecureNetworksSuppported() {

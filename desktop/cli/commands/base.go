@@ -167,7 +167,7 @@ func printFirewallState(w *tabwriter.Writer, isEnabled, isPersistent, isAllowLAN
 	if isPersistent {
 		fmt.Fprintf(w, "    Persistent\t:\t%v\n", isPersistent)
 	}
-	fmt.Fprintf(w, "    Allow IVPN servers\t:\t%v\n", isAllowApiServers)
+	fmt.Fprintf(w, "    Allow OVPNPlus servers\t:\t%v\n", isAllowApiServers)
 	if len(userExceptions) > 0 {
 		fmt.Fprintf(w, "    Allow IP masks\t:\t%v\n", userExceptions)
 	}
@@ -207,7 +207,7 @@ func printSplitTunState(w *tabwriter.Writer, isShortPrint, isFullPrint, isEnable
 
 	fmt.Fprintf(w, "Split Tunnel\t:\t%v\n", state)
 	if len(dnsFw) > 0 {
-		fmt.Fprintf(w, "    Non-IVPN DNS\t:\t%v\n", dnsFw)
+		fmt.Fprintf(w, "    Non-OVPNPlus DNS\t:\t%v\n", dnsFw)
 	}
 	if len(allowDefConnectivity) > 0 {
 		fmt.Fprintf(w, "    No-VPN connectivity\t:\t%v\n", allowDefConnectivity)

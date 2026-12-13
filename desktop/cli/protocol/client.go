@@ -83,7 +83,7 @@ func CreateClient(
 			Version: ver,
 		})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create IVPN client: %w", err)
+		return nil, fmt.Errorf("failed to create OVPNPlus client: %w", err)
 	}
 
 	return &Client{_client: ivpnClient, _printFunc: printFunc}, nil
@@ -93,7 +93,7 @@ func CreateClient(
 func (c *Client) Connect() (err error) {
 	logger.Info("Connecting...")
 	if err := c._client.Connect(time.Second * 5); err != nil {
-		return fmt.Errorf("failed to connect to IVPN daemon (does IVPN daemon/service running?): %w", err)
+		return fmt.Errorf("failed to connect to OVPNPlus daemon (is OVPNPlus Agent running?): %w", err)
 	}
 	logger.Info("Connected")
 
@@ -120,7 +120,7 @@ func (c *Client) Connect() (err error) {
 		c._client.SetMessageEventHandler(messageName, func(messageName string, messageData string) {
 			var errDelayed ipc.ErrorRespDelayed
 			if err := json.Unmarshal([]byte(messageData), &errDelayed); err == nil {
-				c._printFunc("IVPN daemon notifies of an error that occurred earlier: " + errDelayed.ErrorMessage + "\n")
+				c._printFunc("OVPNPlus daemon notifies of an error that occurred earlier: " + errDelayed.ErrorMessage + "\n")
 			}
 		})
 	}

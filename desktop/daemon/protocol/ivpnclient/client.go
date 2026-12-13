@@ -176,7 +176,7 @@ func (c *Client) Connect(connectTimeout time.Duration) error {
 		var err error
 		c._conn, err = NewConnection(c._logger)
 		if err != nil {
-			return fmt.Errorf("failed to create connection to IVPN daemon: %w", err)
+			return fmt.Errorf("failed to create connection to OVPNPlus daemon: %w", err)
 		}
 		return nil
 	}()
@@ -195,7 +195,7 @@ func (c *Client) Connect(connectTimeout time.Duration) error {
 	// establish connection to a daemon
 	if err := c._conn.Connect(uint(port), connectTimeout); err != nil {
 		c.Disconnect()
-		return fmt.Errorf("failed to connect to IVPN daemon: %w", err)
+		return fmt.Errorf("failed to connect to OVPNPlus daemon: %w", err)
 	}
 
 	// start handler for received messages from a daemon
@@ -270,7 +270,7 @@ func (c *Client) send(cmd IRequestBase, idx uint32) error {
 	defer c._locker.RUnlock()
 
 	if c._conn == nil {
-		return fmt.Errorf("not connected to IVPN daemon")
+		return fmt.Errorf("not connected to OVPNPlus daemon")
 	}
 
 	// initialize command with name, index and protocol secret

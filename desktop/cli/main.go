@@ -63,7 +63,7 @@ func addCommand(cmd ICommand) {
 }
 
 func printHeader() {
-	fmt.Println("Command-line interface for IVPN client (www.ivpn.net)")
+	fmt.Println("OVPNPlus command-line client (ovpnplus.com)")
 	fmt.Println("version:" + version.GetFullVersion() + " " + runtime.GOARCH + "\n")
 }
 

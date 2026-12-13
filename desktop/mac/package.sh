@@ -73,6 +73,7 @@ codesign --verify --deep --strict "$tmp/expanded/Payload/Applications/OVPNPlus.a
 python3 mac/configure.py "$disk/$name.pkg" "$tmp/test.pkg" <<< "sample-config-macos-test"
 pkgutil --expand-full "$tmp/test.pkg" "$tmp/verified"
 grep -q '^sample-config-macos-test' "$tmp/verified/Scripts/directory.key"
+python3 mac/verify.py "$tmp/test.pkg" <<< "sample-config-macos-test"
 hdiutil create -quiet -srcfolder "$disk" -format UDZO -fs HFS+ -volname "OVPNPlus" "$name.dmg"
 hdiutil verify "$name.dmg"
 shasum -a 256 "$name.dmg"

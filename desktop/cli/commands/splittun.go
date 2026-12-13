@@ -49,9 +49,9 @@ func (c *Exclude) Init() {
 	// register special parse function (for -execute)
 	c.SetParseSpecialFunc(c.specialParse)
 
-	c.Initialize("exclude", "Run command in Split Tunnel environment\n(exclude it's traffic from the VPN tunnel)\nIt is short version of 'ivpn splittun -appadd <command>'\nExamples:\n    ivpn exclude firefox\n    ivpn exclude ping 1.1.1.1\n    ivpn exclude /usr/bin/google-chrome")
+	c.Initialize("exclude", "Run command in Split Tunnel environment\n(exclude it's traffic from the VPN tunnel)\nIt is short version of 'ovpnplus splittun -appadd <command>'\nExamples:\n    ovpnplus exclude firefox\n    ovpnplus exclude ping 1.1.1.1\n    ovpnplus exclude /usr/bin/google-chrome")
 	c.DefaultStringVar(&c.execute, "COMMAND")
-	c.StringVar(&c.eaaPassword, "eaa", "", "PASSWORD", "(optional) Enhanced App Authentication password\nPlease, refer to 'eaa' command for details ('ivpn eaa -h')\nExample:\n    ivpn exclude -eaa 'my_password' firefox")
+	c.StringVar(&c.eaaPassword, "eaa", "", "PASSWORD", "(optional) Enhanced App Authentication password\nPlease, refer to 'eaa' command for details ('ivpn eaa -h')\nExample:\n    ovpnplus exclude -eaa 'my_password' firefox")
 
 }
 func (c *Exclude) Run() error {
@@ -214,7 +214,7 @@ func (c *SplitTun) Init() {
 		// Windows, macOS
 		c.BoolVar(&c.reset, "clean", false, "Erase configuration (remove applications from configuration and disable Split Tunnel)")
 		if cliplatform.IsSplitTunAppBundles() {
-			c.StringVar(&c.appadd, "appadd", "", "PATH", "Add application to configuration (use full path to the application bundle)\nExample:\n    ivpn splittun -appadd /Applications/Firefox.app")
+			c.StringVar(&c.appadd, "appadd", "", "PATH", "Add application to configuration (use full path to the application bundle)\nExample:\n    ovpnplus splittun -appadd /Applications/Firefox.app")
 			c.StringVar(&c.appremove, "appremove", "", "PATH", "Delete application from configuration (use full path to the application bundle)")
 		} else {
 			c.StringVar(&c.appadd, "appadd", "", "PATH", "Add application to configuration (use full path to binary)")
@@ -224,7 +224,7 @@ func (c *SplitTun) Init() {
 		// Linux
 		c.BoolVar(&c.statusFull, "status_full", false, "(extended status info) Show detailed Split Tunnel status")
 		c.BoolVar(&c.reset, "clean", false, "Erase configuration (remove applications from configuration and disable Split Tunnel)")
-		c.StringVar(&c.appadd, "appadd", "", "COMMAND", "Execute command (binary) in Split Tunnel environment\nInfo: short version of this command is 'ivpn exclude <command>'\nExamples:\n    ivpn splittun -appadd firefox\n    ivpn splittun -appadd ping 1.1.1.1\n    ivpn splittun -appadd /usr/bin/google-chrome")
+		c.StringVar(&c.appadd, "appadd", "", "COMMAND", "Execute command (binary) in Split Tunnel environment\nInfo: short version of this command is 'ovpnplus exclude <command>'\nExamples:\n    ovpnplus splittun -appadd firefox\n    ovpnplus splittun -appadd ping 1.1.1.1\n    ovpnplus splittun -appadd /usr/bin/google-chrome")
 		c.StringVar(&c.appremove, "appremove", "", "PID", "Remove application from Split Tunnel environment\n(argument: Process ID)")
 	}
 
@@ -243,10 +243,10 @@ func (c *SplitTun) Init() {
 		Note! This functionality only applies in Inverse Split Tunnel mode`)
 
 		c.StringVar(&c.dnsFirewall, cmd_name_dns_firewall, "", "[on/off]",
-			`When this option is enabled, only DNS requests directed to IVPN DNS servers
-		or user-defined custom DNS servers within the IVPN appsettings will be allowed.
+			`When this option is enabled, only DNS requests directed to OVPNPlus DNS servers
+		or user-defined custom DNS servers within the OVPNPlus appsettings will be allowed.
 		All other DNS requests on port 53 will be blocked.
-		Note! The IVPN AntiTracker and custom DNS are not functional when this feature is disabled.
+		Note! The OVPNPlus AntiTracker and custom DNS are not functional when this feature is disabled.
 		Note! This functionality only applies in Inverse Split Tunnel mode when the VPN is connected.`)
 	}
 
