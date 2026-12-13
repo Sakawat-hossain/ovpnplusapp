@@ -262,7 +262,7 @@ export default {
   },
   computed: {
     windows() { return Platform() === PlatformEnum.Windows; },
-    desktopServices() { return this.windows || Platform() === PlatformEnum.macOS; },
+    desktopServices() { return this.windows || Platform() === PlatformEnum.macOS || Platform() === PlatformEnum.Linux; },
     features() {
       return config.Features;
     },

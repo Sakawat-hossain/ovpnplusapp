@@ -735,7 +735,7 @@ export default {
         const verified = this.$store.getters["vpnState/isExitVerified"];
         const checked = this.$store.state.vpnState.directHealth;
         if (this.$store.getters["vpnState/isConnectionUnhealthy"] || (checked && !verified)) caption = "UNVERIFIED";
-        else caption = ![PlatformEnum.Windows, PlatformEnum.macOS].includes(Platform()) || verified ? "PROTECTED" : "CONNECTED";
+        else caption = ![PlatformEnum.Windows, PlatformEnum.macOS, PlatformEnum.Linux].includes(Platform()) || verified ? "PROTECTED" : "CONNECTED";
         state = caption === "UNVERIFIED" ? "Connection unverified" : "Connected server";
         host = this.connectedHost || host;
         wave = true;

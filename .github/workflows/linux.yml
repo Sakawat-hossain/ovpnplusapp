@@ -1,0 +1,56 @@
+name: Linux
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      VITE_PANEL_URL: https://app.ovpnplus.com
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.26.5'
+          cache-dependency-path: desktop/**/go.sum
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/ui/package-lock.json
+      - name: Prepare Ubuntu test environment
+        run: |
+          test "$(dpkg --print-architecture)" = '${{ matrix.arch }}'
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get install --no-install-recommends -y ninja-build cmake desktop-file-utils dbus-x11 xvfb xdotool
+      - name: Compile, test and package desktop app and service
+        run: bash linux/build.sh
+      - name: Verify installation and window on Ubuntu
+        run: bash linux/smoke.sh
+      - name: Upload unconfigured package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OVPNPlus-linux-${{ matrix.arch }}
+          path: desktop/linux/work/packages/*.deb
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

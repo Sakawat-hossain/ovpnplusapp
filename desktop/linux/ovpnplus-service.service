@@ -1,0 +1,17 @@
+[Unit]
+Description=OVPNPlus VPN service
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/ovpnplus/ovpnplus-service
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillMode=mixed
+UMask=0022
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+[Install]
+WantedBy=multi-user.target

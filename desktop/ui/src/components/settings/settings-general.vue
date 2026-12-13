@@ -397,7 +397,7 @@ export default {
     },
   },
   computed: {
-    desktopServices() { return this.isWindowsDesktop || Platform() === PlatformEnum.macOS; },
+    desktopServices() { return this.isWindowsDesktop || this.isLinux || Platform() === PlatformEnum.macOS; },
     isWindowsDesktop() { return Platform() === PlatformEnum.Windows; },
     language: {
       get() { return this.$store.state.settings.displayLanguage; },

@@ -83,7 +83,7 @@ func implGetInstalledApps(extraArgsJSON string) ([]apptypes.AppInfo, error) {
 	// converting results to apptypes.AppInfo
 	retValues := make([]apptypes.AppInfo, 0, len(entries))
 	for _, e := range entries {
-		if e.Name == "IVPN" {
+		if e.Name == "OVPNPlus" {
 			continue
 		}
 

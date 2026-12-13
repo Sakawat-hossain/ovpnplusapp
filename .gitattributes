@@ -6,3 +6,4 @@
 *.py text eol=lf
 **/preinstall text eol=lf
 **/postinstall text eol=lf
+desktop/linux/** text eol=lf

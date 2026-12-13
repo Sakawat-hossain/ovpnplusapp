@@ -28,7 +28,7 @@ const NoUpdaterErrorMessage = "App updater not available for this platform";
 import * as updater_generic from './updater_generic';
 import * as updater_linux from './updater_linux';
 function getUpdater() {
-  if (Platform() === PlatformEnum.macOS) return null;
+  if (Platform() !== PlatformEnum.Windows) return null;
   try {
     if (IsGenericUpdater()) 
       return updater_generic;

@@ -30,11 +30,11 @@ import (
 )
 
 func doOsInitForBuild() (warnings []string, errors []error, logInfo []string) {
-	installDir := "/opt/ivpn"
+	installDir := "/opt/ovpnplus"
 
 	// check if we are running in snap environment
 	if envs := GetSnapEnvs(); envs != nil {
-		installDir = path.Join(envs.SNAP, "/opt/ivpn")
+		installDir = path.Join(envs.SNAP, "/opt/ovpnplus")
 
 		if logInfo == nil {
 			logInfo = make([]string, 0)
@@ -44,19 +44,18 @@ func doOsInitForBuild() (warnings []string, errors []error, logInfo []string) {
 
 	firewallScript = path.Join(installDir, "etc/firewall.sh")
 	splitTunScript = path.Join(installDir, "etc/splittun.sh")
-	openvpnCaKeyFile = path.Join(installDir, "etc/ca.crt")
-	openvpnTaKeyFile = path.Join(installDir, "etc/ta.key")
+	// The directory supplies OpenVPN CA and TLS material for the selected host.
 	openvpnUpScript = path.Join(installDir, "etc/client.up")
 	openvpnDownScript = path.Join(installDir, "etc/client.down")
-	serversFileBundled = path.Join(installDir, "etc/servers.json")
+	serversFileBundled = "" // Fetch the panel directory on the first launch.
 
 	obfsproxyStartScript = path.Join(installDir, "obfsproxy/obfs4proxy")
 
 	v2rayBinaryPath = path.Join(installDir, "v2ray/v2ray")
 	v2rayConfigTmpFile = path.Join(tmpDir, "v2ray.json")
 
-	wgBinaryPath = path.Join(installDir, "wireguard-tools/wg-quick")
-	wgToolBinaryPath = path.Join(installDir, "wireguard-tools/wg")
+	wgBinaryPath = "/usr/bin/wg-quick"
+	wgToolBinaryPath = "/usr/bin/wg"
 
 	dnscryptproxyBinPath = path.Join(installDir, "dnscrypt-proxy/dnscrypt-proxy")
 	dnscryptproxyConfigTemplate = path.Join(installDir, "etc/dnscrypt-proxy-template.toml")
@@ -67,7 +66,7 @@ func doOsInitForBuild() (warnings []string, errors []error, logInfo []string) {
 	settingsFile = path.Join(tmpDir, "settings.json")
 	openvpnConfigFile = path.Join(tmpDir, "openvpn.cfg")
 	openvpnProxyAuthFile = path.Join(tmpDir, "proxyauth.txt")
-	wgConfigFilePath = path.Join(tmpDir, "wgivpn.conf")
+	wgConfigFilePath = path.Join(tmpDir, "wgovpnplus.conf")
 
 	return nil, nil, logInfo
 }

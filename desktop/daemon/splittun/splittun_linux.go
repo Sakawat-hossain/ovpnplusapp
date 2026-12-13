@@ -51,7 +51,7 @@ var (
 // (map[<PID>]<command>)
 var _addedRootProcesses map[int]string = map[int]string{}
 
-const stPidsFile = "/sys/fs/cgroup/net_cls/ivpn-exclude/cgroup.procs"
+const stPidsFile = "/sys/fs/cgroup/net_cls/ovpnplus-exclude/cgroup.procs"
 
 func implInitialize() error {
 	funcNotAvailableError = nil
@@ -69,7 +69,7 @@ func implInitialize() error {
 	}
 
 	// Hardcoded text for detection of inverse mode not available error
-	const inverseModeErrorDetectionText = "Warning: Inverse mode for IVPN Split Tunnel functionality is not applicable."
+	const inverseModeErrorDetectionText = "Warning: Inverse mode for OVPNPlus Split Tunnel functionality is not applicable."
 	// check if ST functionality accessible
 	outProcessFunc := func(text string, isError bool) {
 		if strings.HasPrefix(text, inverseModeErrorDetectionText) {
@@ -276,10 +276,10 @@ func implGetRunningApps() (allProcesses []RunningApp, err error) {
 		}
 		cmdline := string(cmdlineBytes)
 		// TODO: do not forget update prefixes to trim in case if IVPN CLI arguments change name ('exclude' or 'splittun -execute')
-		cmdline = strings.TrimPrefix(cmdline, "/usr/bin/ivpn exclude ")
-		cmdline = strings.TrimPrefix(cmdline, "/usr/bin/ivpn splittun -execute ")
-		cmdline = strings.TrimPrefix(cmdline, "ivpn exclude ")
-		cmdline = strings.TrimPrefix(cmdline, "ivpn splittun -execute ")
+		cmdline = strings.TrimPrefix(cmdline, "/usr/bin/ovpnplus exclude ")
+		cmdline = strings.TrimPrefix(cmdline, "/usr/bin/ovpnplus splittun -execute ")
+		cmdline = strings.TrimPrefix(cmdline, "ovpnplus exclude ")
+		cmdline = strings.TrimPrefix(cmdline, "ovpnplus splittun -execute ")
 		cmdline = strings.TrimSpace(cmdline)
 		retMapAll[pid] = RunningApp{
 			Pid:     pid,

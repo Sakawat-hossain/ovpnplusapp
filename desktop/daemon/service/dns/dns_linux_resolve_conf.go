@@ -39,7 +39,7 @@ import (
 
 var (
 	resolvFile             string      = "/etc/resolv.conf"
-	resolvBackupFile       string      = "/etc/resolv.conf.ivpnsave"
+	resolvBackupFile       string      = "/etc/resolv.conf.ovpnplussave"
 	defaultFilePermissions os.FileMode = 0644
 
 	done       chan struct{}

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+  deb-systemd-helper purge ovpnplus-service.service >/dev/null
+  rm -rf -- /etc/opt/ovpnplus/mutable /var/log/ovpnplus
+  rmdir /etc/opt/ovpnplus 2>/dev/null || true
+fi
+if [ -d /run/systemd/system ]; then
+  systemctl daemon-reload
+fi

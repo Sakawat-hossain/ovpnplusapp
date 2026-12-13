@@ -836,7 +836,7 @@ export default {
 
     //  -------- obfuscation END ------------------
 
-    desktopHealth() { return [PlatformEnum.Windows, PlatformEnum.macOS].includes(Platform()); },
+    desktopHealth() { return [PlatformEnum.Windows, PlatformEnum.macOS, PlatformEnum.Linux].includes(Platform()); },
     smartSwitch: {
       get() { return this.$store.state.settings.smartSwitch; },
       set(value) { this.$store.dispatch("settings/smartSwitch", value); },

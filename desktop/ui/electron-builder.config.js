@@ -1,4 +1,4 @@
-const productName = process.platform === "darwin" ? "OVPNPlus" : "OvpnPlus";
+const productName = process.platform === "win32" ? "OvpnPlus" : "OVPNPlus";
 
 module.exports = {
   productName,
@@ -36,6 +36,8 @@ module.exports = {
     icon: "buildResources/appicons/icon.ico",
   },
   linux: {
+    appId: "com.ovpnplus.desktop",
+    executableName: "ovpnplus",
     target: "dir",
     icon: "buildResources/appicons/icons",
     category: "Network",
@@ -49,7 +51,7 @@ module.exports = {
         port: {
           interface: "content",
           content: "file",
-          target: "$SNAP_COMMON/opt/ivpn/mutable",
+          target: "$SNAP_COMMON/opt/ovpnplus/mutable",
         },
       },
     ],

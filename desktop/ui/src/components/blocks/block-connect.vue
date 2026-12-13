@@ -222,7 +222,7 @@ export default {
         const elapsed = this.connectedForText;
         let status = "Your IP is hidden";
         if (this.isConnectionUnhealthy) status = "Connection unverified";
-        else if ([PlatformEnum.Windows, PlatformEnum.macOS].includes(Platform())) {
+        else if ([PlatformEnum.Windows, PlatformEnum.macOS, PlatformEnum.Linux].includes(Platform())) {
           const vpn = this.$store.state.vpnState;
           const check = vpn.directHealth;
           if (vpn.splitTunnelling?.IsEnabled) status = "Split tunnel active";

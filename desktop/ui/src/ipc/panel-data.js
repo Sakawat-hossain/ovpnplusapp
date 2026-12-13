@@ -129,7 +129,7 @@ async function refreshHealth() {
 }
 
 let readReferrals;
-if (["win32", "darwin"].includes(process.platform)) {
+if (["win32", "darwin", "linux"].includes(process.platform)) {
   app.whenReady().then(() => {
     setInterval(refreshHealth, 30000);
     setInterval(refreshPreferences, 60000);

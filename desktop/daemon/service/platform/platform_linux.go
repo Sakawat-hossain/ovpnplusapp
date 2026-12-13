@@ -37,8 +37,8 @@ import (
 var (
 	firewallScript string
 	splitTunScript string
-	logDir         string = "/var/log/ivpn"
-	tmpDir         string = "/etc/opt/ivpn/mutable"
+	logDir         string = "/var/log/ovpnplus"
+	tmpDir         string = "/etc/opt/ovpnplus/mutable"
 
 	// path to 'resolvectl' binary
 	resolvectlBinPath string
@@ -134,8 +134,8 @@ func doInitConstants() {
 	// check if we are running in snap environment
 	if envs := GetSnapEnvs(); envs != nil {
 		// Note! Changing 'tmpDir' value may break upgrade compatibility with old versions (e.g. lose account login information)
-		logDir = path.Join(envs.SNAP_COMMON, "/opt/ivpn/log")
-		tmpDir = path.Join(envs.SNAP_COMMON, "/opt/ivpn/mutable")
+		logDir = path.Join(envs.SNAP_COMMON, "/opt/ovpnplus/log")
+		tmpDir = path.Join(envs.SNAP_COMMON, "/opt/ovpnplus/mutable")
 		openVpnBinaryPath = path.Join(envs.SNAP, openVpnBinaryPath)
 	}
 
@@ -143,7 +143,7 @@ func doInitConstants() {
 	servicePortFile = path.Join(tmpDir, "port.txt")
 	paranoidModeSecretFile = path.Join(tmpDir, "eaa")
 
-	logFile = path.Join(logDir, "IVPN_Agent.log")
+	logFile = path.Join(logDir, "OVPNPlus_Agent.log")
 
 	openvpnUserParamsFile = path.Join(tmpDir, "ovpn_extra_params.txt")
 }
@@ -202,7 +202,7 @@ func doInitOperations() (w string, e error) {
 	if _, err := os.Stat(serversFile); err != nil {
 		if os.IsNotExist(err) {
 			if len(serversFileBundled) == 0 {
-				return fmt.Sprintf("'%s' not exists and the 'serversFileBundled' path not defined", serversFile), nil
+				return "", nil
 			}
 
 			srcStat, err := os.Stat(serversFileBundled)

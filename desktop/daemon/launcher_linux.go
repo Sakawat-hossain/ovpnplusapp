@@ -26,17 +26,38 @@
 package main
 
 import (
+	"fmt"
 	"log/syslog"
 	"os"
+	"strings"
 
+	"github.com/ivpn/desktop-app/daemon/api"
 	"github.com/ivpn/desktop-app/daemon/service"
+	"github.com/ivpn/desktop-app/daemon/service/platform/filerights"
 )
 
 func doPrepareToRun() error {
 
-	// Create syslog writter
+	// The package provisions this file locally, outside the public build.
+	if api.PanelAppKey == "" && api.PanelHost == "app.ovpnplus.com" {
+		const file = "/opt/ovpnplus/etc/directory.key"
+		if err := filerights.CheckFileAccessRightsStaticConfig(file); err != nil {
+			return fmt.Errorf("invalid panel configuration: %w", err)
+		}
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		key := strings.TrimSpace(string(data))
+		if len(key) < 12 || len(key) > 256 || strings.ContainsAny(key, "\r\n") || strings.HasPrefix(key, "OVPNPLUS_UNCONFIGURED_") {
+			return fmt.Errorf("install a configured OVPNPlus package")
+		}
+		api.PanelAppKey = key
+	}
+
+	// Create syslog writer
 	// and initialize channel to receive log messages from service
-	sysLogWriter, err := syslog.New(syslog.LOG_ERR, "ivpn-service")
+	sysLogWriter, err := syslog.New(syslog.LOG_ERR, "ovpnplus-service")
 	if err != nil {
 		log.Error("Failed to initialize syslog: ", err)
 	} else {

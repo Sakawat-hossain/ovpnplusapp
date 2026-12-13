@@ -139,10 +139,10 @@ app.commandLine.appendSwitch ('lang', 'en-US');
 // Linux: launcher association changed in practice after the Electron 42 upgrade:
 // on native Wayland sessions, GNOME resolves dock icons by desktop file id
 // rather than WM_CLASS. Setting the desktop name explicitly ensures the running
-// process is associated with IVPN.desktop in DEB/RPM installs.
+// process is associated with ovpnplus.desktop in DEB/RPM installs.
 // Snap is excluded because snapd manages launcher identity for snap apps.
 if (Platform() === PlatformEnum.Linux && !process.env.SNAP) {
-  app.setDesktopName("IVPN.desktop");
+  app.setDesktopName("ovpnplus.desktop");
 }
 
 // Prevent Chromium from storing its cookie encryption key in the OS keychain.
@@ -1180,7 +1180,7 @@ async function connectToDaemon() {
     await daemonClient.ConnectToDaemon(onDaemonDisconnected, onDaemonExiting);
 
     // initialize app updater
-    if (Platform() !== PlatformEnum.macOS) StartUpdateChecker(OnAppUpdateAvailable);
+    if (Platform() === PlatformEnum.Windows) StartUpdateChecker(OnAppUpdateAvailable);
 
     store.commit("daemonConnectionState", DaemonConnectionType.Connected);
     store.commit("daemonIsInstalling", false);

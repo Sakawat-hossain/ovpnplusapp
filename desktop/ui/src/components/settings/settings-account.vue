@@ -310,7 +310,7 @@ export default {
       qr.make();
       return qr.createDataURL(4, 16);
     },
-    windows() { return [PlatformEnum.Windows, PlatformEnum.macOS].includes(Platform()); },
+    windows() { return [PlatformEnum.Windows, PlatformEnum.macOS, PlatformEnum.Linux].includes(Platform()); },
     IsAccountStateExists: function () {
       return this.$store.getters["account/isAccountStateExists"];
     },

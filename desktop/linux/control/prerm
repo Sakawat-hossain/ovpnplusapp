@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+if [ "$1" = remove ]; then
+  if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop ovpnplus-service.service
+    if systemctl is-active --quiet ovpnplus-service.service; then
+      echo 'Stop the OVPNPlus service before removing it.' >&2
+      exit 1
+    fi
+  fi
+  if [ -s /etc/opt/ovpnplus/mutable/settings.json ]; then
+    /opt/ovpnplus/ovpnplus-service --cleanup || echo 'Check your account for any remaining OVPNPlus device session.' >&2
+  fi
+fi

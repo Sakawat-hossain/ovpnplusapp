@@ -8,6 +8,8 @@
 **/*.log
 **/*.dmg
 **/*.pkg
+**/*.deb
+desktop/linux/work/
 **/*.keystore
 **/local.properties
 **/build/

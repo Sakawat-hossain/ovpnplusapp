@@ -43,7 +43,7 @@ import os from "os";
 import { checkConnectivity } from "../daemon-client/windows-health.mjs";
 import { DaemonConnectionType, VpnTypeEnum } from "@/store/types";
 
-if (["win32", "darwin"].includes(process.platform)) {
+if (["win32", "darwin", "linux"].includes(process.platform)) {
   // Bind automatic probes to the tunnel. Ignore completions from an older
   // connection, including a pause or a change to split-tunnel policy.
   store.watch((state, getters) => {
@@ -97,7 +97,7 @@ app.on("ovpnplus:show-membership", () => {
 });
 
 ipcMain.handle("renderer-request-windows-connectivity", async () => {
-  if (!["win32", "darwin"].includes(process.platform)) throw new Error("Connectivity check unavailable");
+  if (!["win32", "darwin", "linux"].includes(process.platform)) throw new Error("Connectivity check unavailable");
   const info = store.state.vpnState.connectionInfo;
   const checks = await checkConnectivity(config.PanelURL, {
     localAddress: info && !info.IsPaused && !store.state.vpnState.splitTunnelling?.IsEnabled ? info.ClientIP : undefined,
@@ -530,7 +530,7 @@ ipcMain.handle("renderer-request-shell-open-external", async (event, uri) => {
     });
     return;
   }
-  if (["win32", "darwin"].includes(process.platform) &&
+  if (["win32", "darwin", "linux"].includes(process.platform) &&
       (uri === config.URLPricing || uri === config.URLPlans)) {
     return showMembership();
   }

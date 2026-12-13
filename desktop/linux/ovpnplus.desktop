@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=OVPNPlus
+GenericName=VPN Client
+Comment=Connect to OVPNPlus
+Exec=/opt/ovpnplus/ui/ovpnplus
+TryExec=/opt/ovpnplus/ui/ovpnplus
+Icon=ovpnplus
+Terminal=false
+Categories=Network;Security;
+StartupWMClass=ovpnplus
+StartupNotify=true

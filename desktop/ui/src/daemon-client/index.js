@@ -1275,7 +1275,7 @@ let connectionRequestId = 0;
 // Only a fresh health poll may move an existing session. Never reconnect a
 // paused/disconnected account or treat authentication errors as node outages.
 let lastSwitch = 0;
-if (['win32', 'darwin'].includes(process.platform)) {
+if (['win32', 'darwin', 'linux'].includes(process.platform)) {
   store.watch(state => state.vpnState.nodeHealth, nodes => {
     const { settings, vpnState } = store.state;
     const info = vpnState.connectionInfo;
@@ -1644,12 +1644,12 @@ async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
 
       //-------------------
       // For a security reasons, we are not using SplitTunnelAddAppCmdResp.CmdToExecute command
-      // Instead, use hardcoded binary path to execute '/usr/bin/ivpn'
+      // Instead, use hardcoded binary path to execute '/usr/bin/ovpnplus'
       let eaaArgs = "";
       if (ParanoidModeSecret) {
         eaaArgs = `-eaa_hash '${ParanoidModeSecret}' `;
       }
-      let shellCommandToRun = `/usr/bin/ivpn exclude  ${eaaArgs}${execCmd}`;
+      let shellCommandToRun = `/usr/bin/ovpnplus exclude  ${eaaArgs}${execCmd}`;
 
       var exec = require("child_process").exec;
       let child = exec(shellCommandToRun, {
@@ -1663,7 +1663,7 @@ async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
       });
       //-------------------
       //var spawn = require("child_process").spawn;
-      //let child = spawn("/usr/bin/ivpn", ["exclude", execCmd], {
+      //let child = spawn("/usr/bin/ovpnplus", ["exclude", execCmd], {
       //  detached: true,
       //  env: {
       //    ...process.env,
@@ -1683,7 +1683,7 @@ async function SplitTunnelAddApp(execCmd, funcShowMessageBox) {
       );
 
       // No necessary to send 'SplitTunnelAddedPidInfo'
-      // It will ne sent by '/usr/bin/ivpn'
+      // It will ne sent by '/usr/bin/ovpnplus'
       //    await sendRecv({
       //      Command: daemonRequests.SplitTunnelAddedPidInfo,
       //      Pid: child.pid,
